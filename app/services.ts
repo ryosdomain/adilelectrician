@@ -1,21 +1,57 @@
 export const services = [
-  {
-    slug: "electrical-repairs",
-    name: "Electrical Repairs",
-    type: "Troubleshooting",
+ {
+    slug: "electrical-services",
+    name: "Electrical Services",
+    type: "General electrical",
     image: "/service-0.webp",
     description:
-      "Find the cause of flickering lights, dead outlets, and breakers that keep tripping.",
+      "Get help with everyday electrical work for your home, from small fixes to planned upgrades.",
     overview:
-      "An electrical fault isn’t always where the symptom shows up. A troubleshooting visit focuses on finding what’s behind the problem and explaining the repair options before any work goes ahead.",
+      "Not every electrical job fits neatly into one category. Tell us what you need done and we’ll review the space, explain the options, and agree on the scope before any work begins.",
     scope: [
-      "Trace power loss to outlets, switches, and lighting fixtures",
-      "Investigate repeated breaker trips and intermittent electrical faults",
-      "Replace faulty devices or discuss a larger repair if the wiring is involved",
+      "Install or replace switches, fans, and household fixtures",
+      "Inspect existing electrical work and recommend practical fixes",
+      "Plan new circuits or additions for a room, appliance, or workshop",
     ],
-    question: "What should I tell you before the visit?",
+    question: "How do I know which service I need?",
     answer:
-      "Note which rooms or devices are affected, when the issue started, and whether it happens when a particular appliance is running.",
+      "You don’t have to decide up front. Describe what you’re seeing or what you want to add, and the visit will confirm the right scope of work.",
+  },
+   {
+    slug: "solar-solutions",
+    name: "Solar Solutions",
+    type: "Solar power",
+    image: "/services-solar.jpg",
+    description:
+      "Plan a solar setup sized around your energy use, roof space, and budget.",
+    overview:
+      "A good solar system starts with how much power you actually use. We’ll review your usage, the available roof or ground space, and how the system connects to your existing electrical setup.",
+    scope: [
+      "Review your electricity usage and site conditions",
+      "Discuss panel, inverter, and battery options for your needs",
+      "Plan mounting, wiring, and connection to your main panel",
+    ],
+    question: "What should I share to get a solar estimate?",
+    answer:
+      "Share a recent electricity bill, photos of the roof or installation area, and any appliances you plan to run. These help size the system and spot shading or space limits.",
+  },
+    {
+    slug: "cctv-installation",
+    name: "CCTV Installation",
+    type: "Security",
+    image: "/services-cctv.jpg",
+    description:
+      "Set up cameras and recording that cover the areas you care about most.",
+    overview:
+      "Camera placement matters as much as the camera itself. We’ll walk the property with you, decide what needs coverage, and plan cabling, power, and storage so the system works day and night.",
+    scope: [
+      "Plan camera positions for entrances, driveways, and shared areas",
+      "Run cabling and power for cameras and the recorder",
+      "Set up recording, storage, and remote viewing on your devices",
+    ],
+    question: "Can CCTV be added to an existing property without rewiring?",
+    answer:
+      "Often yes. The cable route and power access decide how much work is needed, and a site visit can show whether a wired or wireless setup suits the building.",
   },
   {
     slug: "panel-upgrades",
@@ -54,24 +90,6 @@ export const services = [
       "Yes. Share the fixture model or specifications with your request so compatibility, mounting requirements, and the scope of work can be checked.",
   },
   {
-    slug: "ev-charger-installation",
-    name: "EV Charger Installation",
-    type: "Home charging",
-    image: "/service-3.webp",
-    description:
-      "Plan and install a dedicated home charging circuit for your electric vehicle.",
-    overview:
-      "A home charging setup should fit your vehicle, parking spot, and electrical capacity. The first step is deciding where the charger will go and whether the existing panel can support it.",
-    scope: [
-      "Review your charger model and available panel capacity",
-      "Choose a charging location and plan the route from the panel",
-      "Discuss a hardwired or plug-in setup based on your equipment",
-    ],
-    question: "What information helps with an EV charger estimate?",
-    answer:
-      "Share your vehicle and charger model, where you park, and how far that spot is from your electrical panel. Photos of the parking area and the outside of the panel can help.",
-  },
-  {
     slug: "commercial-electrical",
     name: "Commercial Electrical",
     type: "For businesses",
@@ -89,22 +107,22 @@ export const services = [
     answer:
       "Include your hours, access restrictions, and any equipment that must stay online. Scheduling and any planned outages can then be discussed as part of the estimate.",
   },
-  {
-    slug: "outlets-and-wiring",
-    name: "Outlets & Wiring",
-    type: "Wiring & devices",
+    {
+    slug: "wiring-and-repairs",
+    name: "Wiring & Repairs",
+    type: "Wiring & repairs",
     image: "/service-5.webp",
     description:
-      "Add outlets where you need them, replace worn switches, or plan wiring for a remodel.",
+      "Fix damaged wiring, rewire problem areas, and restore safe, reliable power.",
     overview:
-      "If your layout has changed or you’re tired of reaching for extension cords, an outlet and wiring plan can put power where you actually use it.",
+      "Old or damaged wiring can cause faults that are hard to trace and unsafe to ignore. We’ll inspect the affected circuits, explain what needs repair or replacement, and agree on the work before starting.",
     scope: [
-      "Add or relocate outlets and switches",
-      "Review wiring needs for remodels and dedicated circuits",
-      "Identify locations that call for special outlet protection",
+      "Inspect and repair damaged, loose, or overheated wiring",
+      "Rewire rooms or circuits that are outdated or overloaded",
+      "Replace worn sockets, switches, and connections",
     ],
-    question: "Will adding an outlet require opening the wall?",
+    question: "When should I call about my wiring?",
     answer:
-      "It depends on where the new outlet goes and what access is available. An inspection can identify a cable route and explain any wall access or patching before work begins.",
-  },
+      "Call if you notice burning smells, warm outlets, sparks, or frequent breaker trips. Turn off the affected circuit if you can do so safely and avoid using it until it’s checked.",
+  },  
 ];

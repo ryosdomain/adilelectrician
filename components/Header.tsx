@@ -27,7 +27,7 @@ export default function Header({ pathname }: { pathname: string }) {
     <div className={`${wrap} flex min-h-18 items-center justify-between gap-4`}>
       <Brand />
       <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex lg:gap-7">{links(false)}</nav>
-      <Link href="/contact#map" onClick={() => setMenu(false)} className={`${primary} hidden sm:inline-flex`}>
+      <Link href="/contact#map" onClick={() => setMenu(false)} className={`${primary} hidden md:inline-flex`}>
       
       <MapPin />
        Find Us</Link>
