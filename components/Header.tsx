@@ -4,9 +4,7 @@ import { useState } from 'react'
 import Brand from './Brand'
 import { MapPin, Menu, Pin, X } from 'lucide-react'
 const wrap = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12'
-const servicesWrap = 'mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12'
-const primary = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-amber px-5 py-2.5 text-sm font-bold text-[#171109] transition hover:bg-[#ffd489]'
-const secondary = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg border border-white/25 bg-[#181818]/70 px-5 py-2.5 text-sm font-semibold transition hover:border-amber hover:text-amber'
+const primary = ' min-h-12 items-center justify-center gap-3 rounded-lg bg-amber px-5 py-2.5 text-sm font-bold text-[#171109] transition hover:bg-[#ffd489]'
 const iconButton = 'grid size-11 shrink-0 place-items-center rounded-lg border border-white/18 bg-[#171717] text-white transition hover:border-amber hover:text-amber'
 const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${path}`
 const nav = [{ to: '/', name: 'Home' }, { to: '/services', name: 'Services' }, { to: '/products', name: 'Products' }, { to: '/about', name: 'About' }, { to: '/contact', name: 'Contact' }]

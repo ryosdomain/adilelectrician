@@ -11,7 +11,7 @@ import {
   Clock,
   Receipt,
   MapPin,
-  Navigation
+  Navigation,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,7 +26,7 @@ const homeLinks = [
   {
     id: "about",
     to: "/about",
-    icon:  ShieldCheck,
+    icon: ShieldCheck,
     title: "About Us",
     description:
       "See how we work, from the first conversation to the final walkthrough.",
@@ -108,7 +108,7 @@ export default function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2.5 rounded-full border border-[#936631] bg-[#231b13] px-3.5 py-2 text-sm font-semibold tracking-[.08em] text-amber">
               <span className="size-1.5 rounded-full bg-amber shadow-[0_0_12px_#ffb649]" />{" "}
-              AUSTIN, TX · ELECTRICAL SERVICES
+              FAISALABAD, MALIKPUR · ELECTRICAL SERVICES
             </p>
             <h1 className="mt-5 max-w-[750px] font-display text-[clamp(3rem,6.25vw,6rem)] leading-[.97] font-bold tracking-[-.075em]">
               Electrical work
@@ -119,14 +119,16 @@ export default function HomePage() {
               across Austin.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/contact" className={primary}>
-                Contact & Directions
-                <MoveRight size={"16px"} />
-              </Link>
-              <Link href="/services" className={secondary}>
-                Explore Services
-                <MoveRight size={"16px"} />
-              </Link>
+              <div className="flex w-full  min-[330px]:w-3/4 flex-col gap-3 sm:w-auto sm:flex-row">
+                <Link href="/contact" className={primary}>
+                  Contact & Directions
+                  <MoveRight size={"16px"} />
+                </Link>
+                <Link href="/services" className={secondary}>
+                  Explore Services
+                  <MoveRight size={"16px"} />
+                </Link>
+              </div>
             </div>
           </div>
           <div
@@ -213,7 +215,6 @@ export default function HomePage() {
                 >
                   <span className="grid size-10 place-items-center rounded-lg border border-[#664b2d] bg-[#282018] text-amber">
                     <Icon size={18} />
-                    
                   </span>
                   <span className="mt-4 flex items-center justify-between gap-2 font-display text-xl font-bold tracking-tight">
                     {title}

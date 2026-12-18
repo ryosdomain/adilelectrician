@@ -11,7 +11,6 @@ import {
   PlayIcon,
 } from "lucide-react";
 
-const wrap = "mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12";
 const servicesWrap = "mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12";
 const primary =
   "inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-amber px-5 py-2.5 text-sm font-bold text-[#171109] transition hover:bg-[#ffd489]";
@@ -22,6 +21,44 @@ const iconButton =
 
 const SLIDE_MS = 3200; // time each slide stays (also the progress line duration)
 const IDLE_MS = 2000; // how long to wait after the last touch before auto-moving
+
+// FIX 3: these live OUTSIDE the main component so React doesn't remount them
+// on every re-render (which happened on every drag frame).
+function Eyebrow({
+  number,
+  children,
+}: {
+  number: string;
+  children: ReactNode;
+}) {
+  return (
+    <p className="flex items-center gap-3 text-sm font-bold tracking-[.16em] text-amber uppercase">
+      <span className="font-mono text-sm tracking-normal">{number}</span>
+      <span className="h-px w-6 bg-amber/65" />
+      {children}
+    </p>
+  );
+}
+
+function ServiceLinks({ items }: { items: typeof services }) {
+  return (
+    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <li key={item.slug}>
+          <Link
+            href={`/services/${item.slug}`}
+            className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-white/12 bg-[#181818] px-4 py-2.5 text-sm font-semibold transition hover:border-amber hover:text-amber"
+          >
+            {item.name}
+            <span className="text-amber">
+              <MoveRight size={"16"} />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ServiceCarousel({ directory = false }: { directory?: boolean }) {
   const [position, setPosition] = useState(0);
@@ -34,6 +71,9 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
   const drag = useRef<{ start: number; id: number; moved: boolean } | null>(
     null,
   );
+  // FIX 1: remembers that a drag just ended, so the click that follows
+  // the finger lifting doesn't trigger choose() and spin the ring again.
+  const justDragged = useRef(false);
 
   const count = services.length;
   // degrees between two neighbouring cards (360 / number of services)
@@ -54,44 +94,9 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
     idleTimer.current = window.setTimeout(() => setIdle(true), IDLE_MS);
   }
 
-  function Eyebrow({
-    number,
-    children,
-  }: {
-    number: string;
-    children: ReactNode;
-  }) {
-    return (
-      <p className="flex items-center gap-3 text-sm font-bold tracking-[.16em] text-amber uppercase">
-        <span className="font-mono text-sm tracking-normal">{number}</span>
-        <span className="h-px w-6 bg-amber/65" />
-        {children}
-      </p>
-    );
-  }
-
-  function ServiceLinks({ items }: { items: typeof services }) {
-    return (
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <li key={item.slug}>
-            <Link
-              href={`/services/${item.slug}`}
-              className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-white/12 bg-[#181818] px-4 py-2.5 text-sm font-semibold transition hover:border-amber hover:text-amber"
-            >
-              {item.name}
-              <span className="text-amber">
-                <MoveRight size={"16"} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   // jump to a card by the shortest way round the ring
   function choose(index: number) {
+    if (justDragged.current) return; // ignore the click that follows a drag
     interact();
     let delta = (((index - selected) % count) + count) % count;
     if (delta > count / 2) delta -= count;
@@ -174,7 +179,9 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
           </div>
         </div>
 
-        <div className="relative mt-7 overflow-hidden rounded-xl border border-white/12 bg-[#151311] lg:mt-9">
+        {/* FIX 4: translateZ(0) gives Safari its own compositing layer so
+            preserve-3d inside overflow-hidden doesn't flicker */}
+        <div className="relative mt-7 overflow-hidden rounded-xl border border-white/12 bg-[#151311] [transform:translateZ(0)] lg:mt-9">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_55%,#533719_0%,#211a13_35%,#131210_72%)]"
@@ -222,7 +229,6 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
                 };
             }}
             onPointerMove={(event) => {
-             
               const active = drag.current;
               if (!active || active.id !== event.pointerId) return;
               const distance = event.clientX - active.start;
@@ -238,6 +244,12 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
               const active = drag.current;
               if (!active || active.id !== event.pointerId) return;
               if (active.moved) {
+                // FIX 1: swallow the click that fires right after a drag
+                justDragged.current = true;
+                window.setTimeout(() => {
+                  justDragged.current = false;
+                }, 0);
+
                 const distance = event.clientX - active.start;
                 if (Math.abs(distance) > 24)
                   setPosition(
@@ -261,8 +273,9 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
               setOffset(0);
             }}
           >
+            {/* FIX 4: will-change hints the browser to keep this layer on the GPU */}
             <div
-              className={`relative h-[150px] w-[148px] [transform-style:preserve-3d] sm:h-[180px] sm:w-[224px] lg:h-[250px] lg:w-[310px] xl:h-[360px] xl:w-[352px] ${dragging ? "cursor-grabbing" : "motion-safe:transition-transform motion-safe:duration-500"}`}
+              className={`relative h-[150px] w-[148px] [transform-style:preserve-3d] [will-change:transform] sm:h-[180px] sm:w-[224px] lg:h-[250px] lg:w-[310px] xl:h-[360px] xl:w-[352px] ${dragging ? "cursor-grabbing" : "motion-safe:transition-transform motion-safe:duration-500"}`}
               style={{
                 transform: `translateZ(calc(var(--radius) * ${-k})) rotateY(${position * -step + offset}deg)`,
               }}
@@ -271,14 +284,21 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
                 const isSelected = selected === index;
                 return (
                   <button
-                    onMouseEnter={() => setHovered(true)}
-                    onMouseLeave={() => setHovered(false)}
+                    // FIX 2: only a real mouse should set "hovered". On phones
+                    // a tap fires mouseenter but never mouseleave, which froze
+                    // auto-rotation and left the card stuck floating.
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") setHovered(true);
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === "mouse") setHovered(false);
+                    }}
                     key={service.slug ?? service.name}
                     type="button"
                     aria-label={`${service.name}${isSelected ? ", selected" : ""}`}
                     aria-pressed={isSelected}
                     onClick={() => choose(index)}
-                    className={`group absolute inset-0 isolate rounded-2xl border bg-[#1d1610] text-left outline outline-1 outline-offset-1 transition-[translate,box-shadow,border-color] duration-500 [backface-visibility:hidden] hover:[translate:0_-10px] hover:border-amber hover:shadow-[0_0_0_1px_#efac4660,0_18px_50px_-10px_#fdb75675] ${
+                    className={`group absolute inset-0 isolate rounded-2xl border bg-[#1d1610] text-left outline outline-1 outline-offset-1 transition-[translate,box-shadow,border-color] duration-500 [backface-visibility:hidden] [@media(hover:hover)]:hover:[translate:0_-10px] [@media(hover:hover)]:hover:border-amber [@media(hover:hover)]:hover:shadow-[0_0_0_1px_#efac4660,0_18px_50px_-10px_#fdb75675] ${
                       dragging ? "cursor-grabbing" : "cursor-grab"
                     } ${
                       isSelected
@@ -312,7 +332,7 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
                         onError={(event) => {
                           event.currentTarget.hidden = true;
                         }}
-                        className={`absolute inset-0 -z-20 size-full object-cover transition-all duration-700 group-hover:brightness-[.75] ${
+                        className={`absolute inset-0 -z-20 size-full object-cover transition-all duration-700 [@media(hover:hover)]:group-hover:brightness-[.75] ${
                           isSelected
                             ? "scale-105 brightness-100 saturate-110"
                             : "scale-100 brightness-[.6] saturate-75"
@@ -371,10 +391,10 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
                   aria-label={`Show ${service.name}`}
                   aria-pressed={index === selected}
                   onClick={() => choose(index)}
-                  className="grid min-h-11 min-w-11 place-items-center rounded-md"
+                  className="hidden sm:grid min-h-11 min-w-11 place-items-center rounded-md"
                 >
                   <span
-                    className={`h-1.5 rounded-full ${index === selected ? "w-5 bg-amber" : "w-1.5 bg-[#969089]"}`}
+                    className={`h-1.5  rounded-full ${index === selected ? "w-5 bg-amber" : "w-1.5 bg-[#969089]"}`}
                   />
                 </button>
               ))}
@@ -382,23 +402,21 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
           </div>
 
           {/* loading line: fills while waiting for the next slide */}
-        {/* loading line: fills while waiting for the next slide */}
-<div
-  aria-hidden="true"
-  className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/5 transition-opacity duration-300 ${
-    running ? "opacity-100" : "opacity-0"
-  }`}
->
-  <span
-    key={position}
-    className="block h-full origin-left bg-amber shadow-[0_0_10px_#fdb75699]"
-    style={{
-      animation: `service-progress ${SLIDE_MS}ms linear forwards`,
-      animationPlayState: running ? "running" : "paused",
-    }}
-  />
-</div>
-
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/5 transition-opacity duration-300 ${
+              running ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <span
+              key={position}
+              className="block h-full origin-left bg-amber shadow-[0_0_10px_#fdb75699]"
+              style={{
+                animation: `service-progress ${SLIDE_MS}ms linear forwards`,
+                animationPlayState: running ? "running" : "paused",
+              }}
+            />
+          </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/12 bg-[#181818] p-5 sm:p-6 lg:p-8">
           <div aria-live={playing ? "off" : "polite"}>
@@ -411,16 +429,18 @@ function ServiceCarousel({ directory = false }: { directory?: boolean }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/services/${current.slug}`} className={primary}>
-              View service details
-              <MoveRight size={"16px"} />
-            </Link>
-            <Link
-              href={`/contact?service=${current.slug}`}
-              className={secondary}
-            >
-              Contact about this service
-            </Link>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link href={`/services/${current.slug}`} className={primary}>
+                View service details
+                <MoveRight size={"16px"} />
+              </Link>
+              <Link
+                href={`/contact?service=${current.slug}`}
+                className={secondary}
+              >
+                Contact about this service
+              </Link>
+            </div>
           </div>
         </div>
         {directory ? (

@@ -89,24 +89,7 @@ export const services = [
     answer:
       "Yes. Share the fixture model or specifications with your request so compatibility, mounting requirements, and the scope of work can be checked.",
   },
-  {
-    slug: "commercial-electrical",
-    name: "Commercial Electrical",
-    type: "For businesses",
-    image: "/service-4.webp",
-    description:
-      "Get support for office, retail, and light commercial electrical projects.",
-    overview:
-      "Plan repairs and upgrades around how your business uses the property. The scope can cover a single issue in an occupied space or a coordinated set of changes for a new layout.",
-    scope: [
-      "Troubleshoot lighting and power issues in offices and shops",
-      "Plan circuits and outlets for new equipment or workstations",
-      "Coordinate site access and discuss downtime before scheduling",
-    ],
-    question: "Can work be planned around business hours?",
-    answer:
-      "Include your hours, access restrictions, and any equipment that must stay online. Scheduling and any planned outages can then be discussed as part of the estimate.",
-  },
+
     {
     slug: "wiring-and-repairs",
     name: "Wiring & Repairs",
